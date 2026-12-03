@@ -4,7 +4,7 @@ import { useFM, metrics, alerts, engineerDay, jobTotals, openDrawer, go, draftIn
 import { TODAY, diffDays, fmtDate, fmtDay, monthShort } from "../dates";
 import { canSeeMoney, DIVISIONS } from "../config";
 import { PIPELINE } from "../types";
-import { defaultKpis } from "../kpis";
+import JobFlow from "./JobFlow";
 import { Page, Card, Stat, Btn, Ico, Avatar, Avatars, Pill, Empty, Table, DivTag, Bar } from "../ui";
 
 export default function FMDashboard() {
@@ -28,26 +28,10 @@ export default function FMDashboard() {
   const quotes = s.quotes.filter((q) => s.division === "ALL" || q.division === s.division);
   const stageVal = PIPELINE.filter((p) => p !== "New Enquiry").map((p) => ({ p, n: quotes.filter((q) => q.stage === p).length, v: quotes.filter((q) => q.stage === p).reduce((a, q) => a + quoteNet(q), 0) }));
   const decPlanned = s.serviceVisits.filter((v) => v.period === "2026-12").length;
-  const band = defaultKpis(s.role);
-  type Tile = { key: string; icon: string; label: string; value: string | number; sub: string; tone?: "ok" | "warn" | "bad"; onClick: () => void };
-  const tiles: Tile[] = [
-    { key: "unallocated", icon: "jobs", label: "New jobs awaiting allocation", value: m.unallocated.length, sub: m.newJobs.length + " new in total", tone: m.unallocated.length ? "warn" : undefined, onClick: () => go("Jobs", "board") },
-    { key: "progress", icon: "clock", label: "Jobs in progress", value: m.inProgress.length, sub: m.inProgress.filter((j) => j.returnRequired).length + " waiting on a return visit", onClick: () => go("Jobs", "board") },
-    { key: "unbilled", icon: "flag", label: "Completed, awaiting invoice", value: m.completed.length, sub: money ? euro(m.unbilledValue) + " unbilled" : "Ready for invoicing", tone: m.completed.length ? "warn" : undefined, onClick: () => (money ? go("Finance", "ready") : go("Jobs", "completed")) },
-    { key: "service", icon: "calendar", label: "Upcoming service visits", value: m.upcoming.length + m.decDue.filter((d) => !d.existing).length, sub: m.unallocatedService.length + " need allocation" + (decPlanned ? "" : ", December not planned"), onClick: () => go("Servicing", "due") },
-    ...(money ? [
-      { key: "outstanding", icon: "finance", label: "Outstanding invoices", value: euro(m.outstandingValue), sub: m.outstanding.length + " invoices issued, not paid", onClick: () => { setFilter("finance.status", "outstanding"); go("Finance", "invoices"); } },
-      { key: "overdue", icon: "alert", label: "Overdue payments", value: euro(m.overdueValue), sub: m.overdue.length + " invoices past due", tone: (m.overdue.length ? "bad" : "ok") as "bad" | "ok", onClick: () => { setFilter("finance.status", "overdue"); go("Finance", "invoices"); } },
-      { key: "quotes", icon: "quote", label: "Outstanding quote value", value: euro(m.openQuoteValue), sub: m.openQuotes.length + " quotes sent or awaiting decision", onClick: () => go("Quotes", "pipeline") },
-    ] : []),
-    { key: "available", icon: "engineer", label: "Engineers available today", value: m.available.length + " / " + s.engineers.length, sub: m.available.map((x) => x.e.name.split(" ")[0]).join(", ") || "Everyone is booked", onClick: () => go("Schedule", "availability") },
-  ];
 
   return (
-    <Page eyebrow={"Friday " + fmtDay(TODAY)} title="Where everything stands" sub="Every number is calculated from the job, invoice, quote and schedule records, and every card opens the records behind it.">
-      <div className="fm-grid fm-g4">
-        {tiles.filter((t) => !band.includes(t.key)).map((t) => <Stat key={t.key} icon={t.icon} label={t.label} value={t.value} sub={t.sub} tone={t.tone} onClick={t.onClick} />)}
-      </div>
+    <Page eyebrow={"Friday " + fmtDay(TODAY)} title="Where everything stands" sub="Jobs coming in, who is picking them up and what is finished. Every card opens the records behind it.">
+      <JobFlow />
 
       <div className="fm-grid fm-g-main">
         <Card title="Requires attention" sub={al.length + " items, most urgent first"} action={<Pill tone={al.some((a) => a.tone === "bad") ? "bad" : al.length ? "warn" : "ok"} dot>{al.length ? al.length + " open" : "All clear"}</Pill>} flush>
