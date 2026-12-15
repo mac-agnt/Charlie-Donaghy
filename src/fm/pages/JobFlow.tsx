@@ -16,7 +16,7 @@ const TYPE_ICON: Record<Job["type"], string> = {
   Inspection: "search",
 };
 const SOURCE: Record<Job["source"], string> = {
-  Phone: "by phone", Email: "by email", Website: "from the website", Engineer: "from an engineer",
+  Phone: "by phone", Email: "by email", WhatsApp: "by WhatsApp", Website: "from the website", Engineer: "from an engineer",
   "Service plan": "from the service plan", Quote: "from a won quote", "Charlie AI": "through Charlie AI",
 };
 const PRIORITY_RANK: Record<Job["priority"], number> = { Emergency: 0, High: 1, Normal: 2, Low: 3 };

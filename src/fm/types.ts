@@ -133,7 +133,7 @@ export type Job = {
   returnRequired?: boolean;
   returnNote?: string;
   estHours: number;
-  source: "Phone" | "Email" | "Website" | "Engineer" | "Service plan" | "Quote" | "Charlie AI";
+  source: "Phone" | "Email" | "WhatsApp" | "Website" | "Engineer" | "Service plan" | "Quote" | "Charlie AI";
   history: HistoryEntry[];
 };
 

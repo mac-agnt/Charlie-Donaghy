@@ -149,6 +149,13 @@ export function EngineerApp() {
     return () => clearInterval(t);
   }, [timer?.running]);
   useEffect(() => { setJobId(null); }, [engId]);
+  const appView = s.ui.filters.appView;
+  useEffect(() => {
+    if (!appView) return;
+    const [k, a] = appView.split("|");
+    if (k === "box" || k === "today" || k === "mine") { setScreen(k); setJobId(null); }
+    else if (k === "job") { setScreen("mine"); setJobId(a); }
+  }, [appView]);
   const today = engineerToday(s, engId, TODAY);
   const box = s.jobs.filter((j) => j.status === "new" && !j.engineerIds.length);
   const mine = s.jobs.filter((j) => j.engineerIds.includes(engId) && (j.status === "new" || j.status === "progress")).sort((a, b) => ((a.scheduled || "9") < (b.scheduled || "9") ? -1 : 1));

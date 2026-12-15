@@ -11,6 +11,7 @@ import { CustomerDrawer, SiteDrawer } from "./pages/Customers";
 import { QuoteDrawer, EnquiryDrawer, QuoteModals } from "./pages/Quotes";
 import { InvoiceDrawer, FinanceModals } from "./pages/Finance";
 import PublicSite from "./site/PublicSite";
+import { DemoLayer } from "./demo";
 import "./fm.css";
 
 function DrawerBody() {
@@ -70,6 +71,7 @@ export default function FMLayer() {
       <QuoteModals />
       <FinanceModals />
       {s.ui.siteOpen && <PublicSite />}
+      <DemoLayer />
       <div className="fm-toasts" aria-live="polite">
         {s.toasts.map((t) => (
           <div key={t.id} className={"fm-toast " + t.tone}>
